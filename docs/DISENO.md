@@ -1,0 +1,26 @@
+# Diseño y lore: Five Nights con los Kikosos
+
+## Análisis de FNAF aplicado
+- **Oficina fija + recurso único (energía)**: cada sistema activo suma una barra de consumo; a 0 % se apaga todo.
+- **IA 0-20 con ticks**: `random(1..20) <= nivel` → el enemigo avanza por su ruta.
+- **Una regla única por enemigo**, aprendible como un puzzle.
+- **Audio como información**: pasos, respiración, batidora, risa.
+- **Llamadas de teléfono** como tutorial y lore; **5 AM → 6 AM** como recompensa; **Custom Night** al terminar.
+
+## Lore
+Kikolandia (bolera y pizzería de los 90) cerró en 1997 tras la desaparición de Enrique "Kikín" Morales, de 5 años, hijo del dueño. Su padre programó a las mascotas (los Kikosos) con una orden: *"Encontrad a Kikín y traedlo de vuelta al escenario"*. **Kike (Enrique Navarro, 19) es ese niño**, adoptado tras perder la memoria. Los Kikosos lo reconocen y quieren ponerle el traje que le hicieron a medida.
+
+## Kikosos
+| Nombre | Estilo | Regla |
+|---|---|---|
+| Kiko Rubio | Bonnie | Llega por la puerta izquierda; en el umbral solo se ve con luz |
+| La Churri | Chica | Puerta derecha; en la cocina (solo audio) se retrasa si la escuchas |
+| Pelusón | Foxy | Avanza de fase cuanto menos miras CAM 1C; esprinta por el pasillo oeste; los golpes roban energía |
+| Don Kikón | Freddy | Solo se mueve mientras miras las cámaras; en el apagón viene con la cajita de música |
+| El Otro Kike | Golden Freddy | Si ves el póster de CAM 2B y bajas el monitor, aparece: 1,5 s para volver a subirlo |
+
+### IA por noche (Rubio / Churri / Pelusón / Kikón)
+N1 0/0/-/- · N2 3/1/1/- · N3 5/4/3/1 · N4 7/7/5/3 · N5 10/10/8/6 · N6 14/13/12/10 (+1 a las 2, 3 y 4 AM).
+
+## Energía
+60 s reales por hora (6 min por noche). 0,1 %/s por barra + drenaje extra por noche (0 a 0,06 %/s). Golpes de Pelusón: -2 %, -4 %, -6 %...

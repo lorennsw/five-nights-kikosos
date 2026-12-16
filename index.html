@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Five Nights con los Kikosos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="960" height="540"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="clock"><div id="hour">12 AM</div><div id="nightlbl">Noche 1</div></div>
+    <div id="power"><span>Energía: <b id="pw">100</b>%</span><span id="usage">Uso: <i id="bars"></i></span></div>
+    <div id="subs"></div>
+    <button id="hang" title="Colgar la llamada">📞 Colgar</button>
+    <button id="mute" title="Silenciar voz">🔊</button>
+  </div>
+
+  <div id="ctrlL" class="ctrl hidden">
+    <button id="dL">PUERTA<br><small>[Q]</small></button>
+    <button id="lL">LUZ<br><small>[A]</small></button>
+  </div>
+  <div id="ctrlR" class="ctrl hidden">
+    <button id="dR">PUERTA<br><small>[E]</small></button>
+    <button id="lR">LUZ<br><small>[D]</small></button>
+  </div>
+  <button id="camBtn" class="hidden">▲ CÁMARAS <small>[ESPACIO]</small></button>
+
+  <div id="camUI" class="hidden">
+    <div id="camMap"></div>
+    <button id="listen" class="hidden">🔊 Escuchar cocina</button>
+  </div>
+
+  <!-- Pantallas -->
+  <div id="menu" class="screen">
+    <h1>FIVE NIGHTS<br><span>CON LOS KIKOSOS</span></h1>
+    <p class="tag">Kikolandia · Bolera, Pizzas y Diversión</p>
+    <button id="bNew">Nueva partida</button>
+    <button id="bCont" class="hidden">Continuar</button>
+    <button id="bCustom" class="hidden">Noche 7 · La Fiesta Personalizada</button>
+    <p class="how">Sobrevive de 12 AM a 6 AM durante 6 noches.<br>
+    <b>Q / E</b> puertas · <b>A / D</b> luces (mantener) · <b>Espacio</b> cámaras · Con auriculares se oye de qué lado vienen.</p>
+  </div>
+  <div id="intro" class="screen hidden"><div><h2 id="introN">Noche 1</h2><p>12:00 AM</p></div></div>
+  <div id="over" class="screen hidden">
+    <h1 class="red">GAME OVER</h1><p id="overTxt"></p>
+    <button id="bRetry">Reintentar noche</button><button id="bMenu1">Menú</button>
+  </div>
+  <div id="win" class="screen hidden"><div><h2 id="winT">5 AM</h2><p id="winS"></p></div></div>
+  <div id="end" class="screen hidden">
+    <h1>FIN DE LA NOCHE 6</h1><div id="epi"></div>
+    <button id="bMenu2">Menú</button>
+  </div>
+  <div id="custom" class="screen hidden">
+    <h2>La Fiesta Personalizada</h2>
+    <div id="sliders"></div>
+    <button id="bGo">¡Empezar!</button><button id="bMenu3">Volver</button>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
