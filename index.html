@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Five Nights con los Kikosos</title>
-<meta name="claude:search" content="Juego de terror en el navegador al estilo Five Nights at Freddy's. Haces de vigilante nocturno en una pizzería abandonada: cierras puertas, enciendes luces y miras cámaras para sobrevivir seis noches a unas mascotas animatrónicas con la energía limitada. Pantalla oscura con estética de cámaras de vigilancia y sustos; incluye una noche 7 personalizable. Parecido a FNAF.">
-
-<link rel="stylesheet" href="style.css">
+<meta name="claude:search" content="Juego de terror en el navegador al estilo Five Nights at Freddy's. Haces de vigilante nocturno en una pizzería abandonada de los años 90: cierras puertas, enciendes luces y miras cámaras para sobrevivir seis noches a unas mascotas animatrónicas con la energía limitada. Atmósfera oscura con estética de cámaras de vigilancia, sustos distintos para cada personaje, secretos que descubrir y una noche 7 personalizable. Parecido a FNAF.">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="stage">
   <canvas id="c" width="960" height="540"></canvas>
 
-  <!-- HUD -->
+  <!-- HUD de juego -->
   <div id="hud" class="hidden">
     <div id="clock"><div id="hour">12 AM</div><div id="nightlbl">Noche 1</div></div>
-    <div id="power"><span>Energía: <b id="pw">100</b>%</span><span id="usage">Uso: <i id="bars"></i></span></div>
+    <div id="power"><span>Energía: <b id="pw">100</b>%</span><span class="pbar"><i id="pbar"></i></span><span id="usage">Uso: <i id="bars"></i></span></div>
     <div id="subs"></div>
+    <div id="hint"></div>
     <button id="hang" title="Colgar la llamada">📞 Colgar</button>
     <button id="mute" title="Silenciar voz">🔊</button>
+    <button id="pauseBtn" title="Pausa [P]">❚❚</button>
   </div>
 
   <div id="ctrlL" class="ctrl hidden">
@@ -30,38 +31,74 @@
     <button id="lR">LUZ<br><small>[D]</small></button>
   </div>
   <button id="camBtn" class="hidden">▲ CÁMARAS <small>[ESPACIO]</small></button>
-
   <div id="camUI" class="hidden">
     <div id="camMap"></div>
     <button id="listen" class="hidden">🔊 Escuchar cocina</button>
   </div>
+  <div id="toast"></div>
+  <div id="fade"></div>
 
-  <!-- Pantallas -->
-  <div id="menu" class="screen">
-    <h1>FIVE NIGHTS<br><span>CON LOS KIKOSOS</span></h1>
-    <p class="tag">Kikolandia · Bolera, Pizzas y Diversión</p>
-    <button id="bNew">Nueva partida</button>
-    <button id="bCont" class="hidden">Continuar</button>
-    <button id="bCustom" class="hidden">Noche 7 · La Fiesta Personalizada</button>
-    <p class="how">Sobrevive de 12 AM a 6 AM durante 6 noches.<br>
-    <b>Q / E</b> puertas · <b>A / D</b> luces (mantener) · <b>Espacio</b> cámaras · Con auriculares se oye de qué lado vienen.</p>
+  <!-- Menú principal -->
+  <div id="menu" class="screen on">
+    <h1 id="logo"><span class="l1">FIVE NIGHTS</span><br><span class="l2">CON LOS KIKOSOS</span></h1>
+    <p class="tag">Kikolandia · Bolera, Pizzas y Diversión · desde 1994</p>
+    <div class="col">
+      <button id="bNew">Nueva partida</button>
+      <button id="bCont" class="hidden">Continuar</button>
+      <button id="bCustom" class="hidden">Noche 7 · La Fiesta Personalizada</button>
+      <div class="row"><button id="bArchive">Archivo</button><button id="bSettings">Ajustes</button><button id="bStats">Estadísticas</button></div>
+    </div>
+    <p class="how">Sobrevive de 12 AM a 6 AM durante 6 noches. <b>Q / E</b> puertas · <b>A / D</b> luces · <b>Espacio</b> cámaras · <b>P</b> pausa<br>Con auriculares se oye de qué lado vienen.</p>
   </div>
-  <div id="intro" class="screen hidden"><div><h2 id="introN">Noche 1</h2><p>12:00 AM</p></div></div>
-  <div id="over" class="screen hidden">
-    <h1 class="red">GAME OVER</h1><p id="overTxt"></p>
-    <button id="bRetry">Reintentar noche</button><button id="bMenu1">Menú</button>
+
+  <!-- Ajustes -->
+  <div id="settings" class="screen">
+    <h2>Ajustes</h2>
+    <div id="setBox" class="form"></div>
+    <button id="bSetBack">Volver</button>
   </div>
-  <div id="win" class="screen hidden"><div><h2 id="winT">5 AM</h2><p id="winS"></p></div></div>
-  <div id="end" class="screen hidden">
-    <h1>FIN DE LA NOCHE 6</h1><div id="epi"></div>
-    <button id="bMenu2">Menú</button>
+
+  <!-- Archivo de secretos -->
+  <div id="archive" class="screen">
+    <h2>Archivo de Kikolandia <small id="arcCount"></small></h2>
+    <div id="secretGrid"></div>
+    <button id="bArcBack">Volver</button>
   </div>
-  <div id="custom" class="screen hidden">
+
+  <!-- Estadísticas -->
+  <div id="stats" class="screen">
+    <h2>Estadísticas</h2>
+    <div id="statsBox" class="form"></div>
+    <div class="row"><button id="bStatsBack">Volver</button><button id="bReset" class="danger">Borrar progreso</button></div>
+  </div>
+
+  <!-- Pausa -->
+  <div id="pause" class="screen">
+    <h2>Pausa</h2>
+    <button id="bResume">Continuar</button><button id="bPSet">Ajustes</button><button id="bPMenu">Abandonar noche</button>
+  </div>
+
+  <div id="intro" class="screen"><div><h2 id="introN">Noche 1</h2><p id="introT" class="sub"></p><p id="introC" class="clock">12:00 AM</p></div></div>
+  <div id="over" class="screen">
+    <h1 class="red">GAME OVER</h1><p id="overTxt"></p><p id="overTip" class="tip"></p><div id="overStats" class="mini"></div>
+    <div class="row"><button id="bRetry">Reintentar noche</button><button id="bMenu1">Menú</button></div>
+  </div>
+  <div id="win" class="screen"><div><h2 id="winT">5 AM</h2><p id="winS"></p><div id="winStats" class="mini"></div></div></div>
+  <div id="end" class="screen">
+    <h1>FIN DE LA NOCHE 6</h1><div id="epi"></div><button id="bMenu2">Menú</button>
+  </div>
+  <div id="custom" class="screen">
     <h2>La Fiesta Personalizada</h2>
+    <div class="row" id="presets"></div>
     <div id="sliders"></div>
-    <button id="bGo">¡Empezar!</button><button id="bMenu3">Volver</button>
+    <div id="opts" class="form"></div>
+    <div class="row"><button id="bGo">¡Empezar!</button><button id="bMenu3">Volver</button></div>
   </div>
 </div>
-<script src="game.js"></script>
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/scares.js"></script>
+<script src="js/game.js"></script>
 </body>
 </html>

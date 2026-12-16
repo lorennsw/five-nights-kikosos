@@ -24,3 +24,10 @@ N1 0/0/-/- · N2 3/1/1/- · N3 5/4/3/1 · N4 7/7/5/3 · N5 10/10/8/6 · N6 14/13
 
 ## Energía
 60 s reales por hora (6 min por noche). 0,1 %/s por barra + drenaje extra por noche (0 a 0,06 %/s). Golpes de Pelusón: -2 %, -4 %, -6 %...
+
+## Ampliación v2 (sin spoilers)
+- **Terror impredecible:** eventos aleatorios con enfriamientos (pasos, tuberías, risas lejanas, silencios, alucinaciones, falsas alarmas), todos con sonido direccional.
+- **Jumpscares únicos:** Rubio se abalanza, La Churri rebota entre confeti, Pelusón corre desde el fondo, Don Kikón abre los ojos en la oscuridad y El Otro Kike corrompe la pantalla.
+- **IA más natural:** dudas, retrocesos y reacciones (Rubio se encoge con la luz; La Churri drena energía en la puerta cerrada; Don Kikón se enfurece con poca batería).
+- **Archivo de secretos:** 14 secretos ocultos que revelan lore de Kikolandia y el misterio de Kikín, descubiertos observando cámaras concretas, tocando objetos o jugando noches específicas.
+- **Noche 7 mejorada:** niveles por personaje, modo rápido, modo intenso y preajustes.
