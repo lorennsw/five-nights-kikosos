@@ -16,7 +16,7 @@ const DEFAULTS = () => ({
   secrets: [],
   stats: { deaths: 0, nightsWon: 0, playSec: 0, bestPower: {}, killedBy: {}, doors: 0, near: 0 },
   custom: { ai: [10, 10, 10, 10, 10], drain: 1, fast: false, intense: false },
-  settings: { master: 0.8, sfx: 1, amb: 0.8, voice: 1, voices: true, subs: true, fx: 1, flash: true, hints: true },
+  settings: { master: 0.8, sfx: 1, amb: 0.8, voice: 1, voices: true, subs: true, fx: 1, flash: true, hints: true, quality: 'auto', mapHelp: false },
 });
 function deepMerge(base, o) {
   if (!o || typeof o !== 'object') return base;

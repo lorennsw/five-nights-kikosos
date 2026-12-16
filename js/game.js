@@ -103,11 +103,18 @@ function fit() {
   st.style.width = Math.floor(W * s) + 'px'; st.style.height = Math.floor(H * s) + 'px'; st.style.setProperty('--u', s + 'px');
   K = clamp(s * Math.min(window.devicePixelRatio || 1, 2), .75, 1.25);
   cv.width = Math.round(W * K); cv.height = Math.round(H * K);
+  GL.resize(); GL.invalidateMap(); if (typeof S !== 'undefined' && S && S.cam && use3D()) buildCamMap();
+}
+const use3D = () => GL.ok && CFG.quality !== 'classic';
+function applyQuality() {
+  if (CFG.quality !== 'classic' && !GL.ok) GL.init();
+  GL.setQuality(CFG.quality); const g = $('gl'); if (g) g.style.display = use3D() ? '' : 'none';
 }
 addEventListener('resize', fit);
 const SCREENS = ['menu', 'settings', 'archive', 'stats', 'pause', 'intro', 'over', 'win', 'end', 'custom'];
 function show(id) { SCREENS.forEach(s => $(s).classList.toggle('on', s === id)); }
 function hud(on) {
+  if (!on) $('stage').classList.remove('cam-on');
   ['hud', 'ctrlL', 'ctrlR', 'camBtn'].forEach(i => $(i).classList.toggle('hidden', !on));
   if (!on) { $('camUI').classList.add('hidden'); endCall(); }
 }
@@ -228,17 +235,31 @@ function toggleCam() {
   S.cam = !S.cam; A.sfx.cam(); S.camAnim = 0; S.run.usedCam = S.run.usedCam || S.cam;
   if (S.cam) { S.lightL = S.lightR = false; if (S.en.otro.inOffice) dismissOtro(); A.setRoom(S.curCam); if (S.curCam === '2B' && S.en.otro.poster) S.en.otro.seen = true; }
   else { S.listen = false; A.setRoom(null); if (S.en.otro.poster && S.en.otro.seen) otroAppears(); }
-  $('camUI').classList.toggle('hidden', !S.cam); $('ctrlL').classList.toggle('hidden', S.cam); $('ctrlR').classList.toggle('hidden', S.cam);
+  $('camUI').classList.toggle('hidden', !S.cam); $('stage').classList.toggle('cam-on', S.cam); if (S.cam) { osdKey = ''; buildCamMap(); } $('ctrlL').classList.toggle('hidden', S.cam); $('ctrlR').classList.toggle('hidden', S.cam);
   $('camBtn').innerHTML = S.cam ? '▼ BAJAR CÁMARAS <small>[ESPACIO]</small>' : '▲ CÁMARAS <small>[ESPACIO]</small>';
   updateUI(true);
 }
 function selectCam(id) {
   if (!S || !S.cam) return; S.curCam = id; S.camAnim = 0; S.listen = false; A.sfx.camSwitch(); A.setRoom(id);
   if (id === '2B' && S.en.otro.poster) S.en.otro.seen = true;
-  buildCamMap(); updateUI(true);
+  if (use3D()) document.querySelectorAll('#camMap button').forEach(b => b.classList.toggle('sel', b.dataset.cam === id)); else buildCamMap();
+  updateUI(true);
 }
+function toggleMap() { const m = $('camMap'); m.classList.toggle('big'); GL.invalidateMap(); A.sfx.click(); setTimeout(() => { GL.invalidateMap(); buildCamMap(); }, 330); buildCamMap(); }
 function buildCamMap() {
   const m = $('camMap'); m.innerHTML = '';
+  if (use3D()) { // plano isométrico en 3D (se dibuja en el canvas); aquí van las etiquetas y los botones
+    const lay = GL.mapLayout();
+    Object.keys(CAMS).forEach(id => {
+      const p = lay[id], n = document.createElement('div'); n.className = 'rn'; n.textContent = p.n.toUpperCase(); n.style.left = p.label[0] * 100 + '%'; n.style.top = p.label[1] * 100 + '%'; m.appendChild(n);
+      const b = document.createElement('button'); b.textContent = id; b.title = CAMS[id].n; b.dataset.cam = id; b.style.left = p.cam[0] * 100 + '%'; b.style.top = p.cam[1] * 100 + '%';
+      if (S && S.curCam === id) b.classList.add('sel'); b.onclick = () => selectCam(id); m.appendChild(b);
+    });
+    const mb = document.createElement('button'); mb.id = 'mapBig'; mb.textContent = m.classList.contains('big') ? '⤡' : '⤢'; mb.title = 'Ampliar / reducir plano [M]'; mb.onclick = toggleMap; m.appendChild(mb);
+    const o = document.createElement('div'); o.className = 'you'; o.innerHTML = '👤 TÚ ESTÁS AQUÍ<small>OFICINA</small>'; o.style.left = lay.YO.cam[0] * 100 + '%'; o.style.top = lay.YO.cam[1] * 100 + '%'; m.appendChild(o);
+    for (const [dx, lbl] of [[-1, 'ZONA DE PELIGRO'], [1, 'ZONA DE PELIGRO']]) { const p = GL.projectPoint(dx * 5.7, 0, 11.2), d = document.createElement('div'); d.className = 'danger'; d.textContent = '⚠ ' + lbl; d.style.left = p[0] * 100 + '%'; d.style.top = p[1] * 100 + '%'; m.appendChild(d); }
+    return;
+  }
   const BW = 52, BH = 30, YO = [70, 200, 115, 34];
   const ctr = id => id === 'YO' ? [YO[0] + YO[2] / 2, YO[1] + YO[3] / 2] : [MAPPOS[id][0] + BW / 2, MAPPOS[id][1] + BH / 2];
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
@@ -246,11 +267,11 @@ function buildCamMap() {
   MAP_EDGES.forEach(([x, y]) => { const l = document.createElementNS(NS, 'line'), p1 = ctr(x), p2 = ctr(y); l.setAttribute('x1', p1[0]); l.setAttribute('y1', p1[1]); l.setAttribute('x2', p2[0]); l.setAttribute('y2', p2[1]); svg.appendChild(l); });
   m.appendChild(svg);
   Object.keys(CAMS).forEach(id => {
-    const b = document.createElement('button'); b.textContent = id; b.title = CAMS[id].n;
+    const b = document.createElement('button'); b.textContent = id; b.title = CAMS[id].n; b.dataset.cam = id; b.classList.add('flat');
     b.style.left = `calc(var(--u) * ${MAPPOS[id][0]})`; b.style.top = `calc(var(--u) * ${MAPPOS[id][1]})`;
     if (S && S.curCam === id) b.classList.add('sel'); b.onclick = () => selectCam(id); m.appendChild(b);
   });
-  const o = document.createElement('div'); o.className = 'you'; o.innerHTML = '👤 TÚ ESTÁS AQUÍ<br><small>OFICINA</small>';
+  const o = document.createElement('div'); o.className = 'you flat'; o.innerHTML = '👤 TÚ ESTÁS AQUÍ<br><small>OFICINA</small>';
   o.style.left = `calc(var(--u) * ${YO[0]})`; o.style.top = `calc(var(--u) * ${YO[1]})`; o.style.width = `calc(var(--u) * ${YO[2]})`; o.style.height = `calc(var(--u) * ${YO[3]})`; m.appendChild(o);
 }
 $('dL').onclick = () => setDoor('L'); $('dR').onclick = () => setDoor('R'); $('camBtn').onclick = toggleCam;
@@ -260,7 +281,7 @@ $('pauseBtn').onclick = pauseGame;
   const b = $(id), on = e => { e.preventDefault(); setLight(side, true); }, off = e => { e.preventDefault(); setLight(side, false); };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
 });
-const KEYS = { q: () => setDoor('L'), e: () => setDoor('R'), ' ': toggleCam };
+const KEYS = { q: () => setDoor('L'), e: () => setDoor('R'), ' ': toggleCam, m: () => { if (S && S.cam && use3D()) toggleMap(); } };
 addEventListener('keydown', e => {
   if (e.repeat) return; const k = e.key.toLowerCase();
   if (k === ' ') e.preventDefault();
@@ -275,15 +296,20 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && mod
 let codeBuf = '';
 // puntos calientes de la oficina (secretos y atajos)
 let clicks = { poster: 0, rubio: 0, logo: 0 };
+cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); GL.setPointer((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1); });
 cv.addEventListener('pointerdown', e => {
   if (mode !== 'play' || !S || S.cam || S.blackout) return;
-  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
-  const hit = (a, b, c, d) => x >= a && x <= c && y >= b && y <= d;
-  if (hit(420, 280, 540, 360)) toggleCam();
-  else if (hit(390, 100, 570, 220)) { S.ev.posterFlash = .3; A.sfx.click(); if (++clicks.poster >= 5) find('s_poster'); }
-  else if (hit(270, 105, 362, 223)) { A.sfx.guitar(-.4); if (++clicks.rubio >= 7) find('s_rubio'); }
-  else if (hit(590, 112, 660, 168) && S.night >= 5) { A.sfx.childLaugh(.3); find('s_drawing'); }
-  else if (hit(660, 328, 700, 352) && S.callActive) endCall();
+  const r = cv.getBoundingClientRect(); let h = null;
+  if (use3D()) h = GL.pick(e.clientX, e.clientY);
+  else {
+    const x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, hit = (a, b, c, d) => x >= a && x <= c && y >= b && y <= d;
+    h = hit(420, 280, 540, 360) ? 'monitor' : hit(390, 100, 570, 220) ? 'poster' : hit(270, 105, 362, 223) ? 'rubio' : hit(590, 112, 660, 168) ? 'drawing' : hit(660, 328, 700, 352) ? 'phone' : null;
+  }
+  if (h === 'monitor') toggleCam();
+  else if (h === 'poster') { S.ev.posterFlash = .3; A.sfx.click(); if (++clicks.poster >= 5) find('s_poster'); }
+  else if (h === 'rubio') { A.sfx.guitar(-.4); if (++clicks.rubio >= 7) find('s_rubio'); }
+  else if (h === 'drawing' && S.night >= 5) { A.sfx.childLaugh(.3); find('s_drawing'); }
+  else if (h === 'phone' && S.callActive) endCall();
 });
 $('logo').addEventListener('click', () => { A.init(); A.sfx.glitch(); if (++clicks.logo >= 7) { clicks.logo = 0; find('s_logo'); } });
 
@@ -450,7 +476,7 @@ function update(dt) {
     S.power -= (.1 * usage() * S.drain + (S.custom ? .04 : EXTRA_DRAIN[S.night])) * dt;
     if (S.power <= 0) {
       S.power = 0; S.blackout = true; S.doorL = S.doorR = S.lightL = S.lightR = false;
-      if (S.cam) { S.cam = false; $('camUI').classList.add('hidden'); $('ctrlL').classList.remove('hidden'); $('ctrlR').classList.remove('hidden'); $('camBtn').innerHTML = '▲ CÁMARAS <small>[ESPACIO]</small>'; }
+      if (S.cam) { S.cam = false; $('camUI').classList.add('hidden'); $('stage').classList.remove('cam-on'); $('ctrlL').classList.remove('hidden'); $('ctrlR').classList.remove('hidden'); $('camBtn').innerHTML = '▲ CÁMARAS <small>[ESPACIO]</small>'; }
       S.listen = false; A.sfx.power(); A.stopAmbient(); A.setRoom(null); $('camBtn').disabled = true;
     }
   }
@@ -464,8 +490,18 @@ function update(dt) {
   if (S.hintT > 0 && (S.hintT -= dt) <= 0) $('hint').classList.remove('on');
   uiT -= dt; if (uiT <= 0) { uiT = .1; updateUI(); }
 }
-function render(t) {
+let osdKey = '';
+function osdTick() {
+  const h = hourOf(S), mi = Math.floor((S.t % S.sph) / S.sph * 60), key = S.curCam + h + ':' + mi; if (key === osdKey) return; osdKey = key;
+  $('osdCam').textContent = 'CAM ' + S.curCam; $('osdName').textContent = '· ' + CAMS[S.curCam].n; $('osdTime').textContent = 'NOCHE ' + (S.custom ? 7 : S.night) + ' · ' + String(h === 0 ? 12 : h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') + ' AM';
+}
+function render(t, dt) {
   ctx.setTransform(K, 0, 0, K, 0, 0);
+  if (use3D()) {
+    ctx.clearRect(0, 0, W, H); GL.frame(S, t, dt);
+    if (S.cam && !S.blackout) { osdTick(); if (S.curCam === '6') { ctx.fillStyle = '#05080a'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#888'; ctx.font = 'bold 30px monospace'; ctx.textAlign = 'center'; ctx.fillText('SIN SEÑAL DE VÍDEO', 480, 250); ctx.font = '18px monospace'; ctx.fillText(S.listen ? '🔊 escuchando...' : 'pulsa «Escuchar cocina»', 480, 290); Art.noiseFx(ctx, .05 * CFG.fx); Art.scan(ctx, .5); } }
+    return;
+  }
   if (S.cam && !S.blackout) { Art.drawCam(ctx, S, t, S.curCam); Art.camFx(ctx, S, t, cv, K, S.glitch); }
   else {
     Art.drawOffice(ctx, S, t);
@@ -477,10 +513,10 @@ function render(t) {
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now; const t = now / 1000;
   ctx.setTransform(K, 0, 0, K, 0, 0);
-  if (mode === 'play' && S) { update(dt); if (mode === 'play') render(t); }
-  else if (mode === 'jump' && S) { S.jumpT += dt; Scare.draw(ctx, S.jumpT, S.jump, cv, K, dt); if (S.jumpT >= Scare.dur(S.jump)) gameOver(); }
+  if (mode === 'play' && S) { update(dt); if (mode === 'play') render(t, dt); }
+  else if (mode === 'jump' && S) { S.jumpT += dt; if (use3D()) { GL.jump(S, S.jump, S.jumpT, dt); Scare.overlay(ctx, S.jumpT, S.jump, dt); } else Scare.draw(ctx, S.jumpT, S.jump, cv, K, dt); if (S.jumpT >= Scare.dur(S.jump)) gameOver(); }
   else if (mode === 'pause') { /* se mantiene el último fotograma */ }
-  else if (['menu', 'settings', 'archive', 'stats', 'custom'].includes(mode)) Art.drawMenu(ctx, t);
+  else if (['menu', 'settings', 'archive', 'stats', 'custom'].includes(mode)) { if (use3D()) { ctx.clearRect(0, 0, W, H); GL.menu(t, dt); } else Art.drawMenu(ctx, t); }
   else { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
   if (SAVE && mode === 'play' && S) { /* tiempo jugado se acumula al terminar */ }
   requestAnimationFrame(frame);
@@ -503,7 +539,9 @@ function buildSettings() {
   const b = $('setBox'); b.innerHTML = '';
   slider(b, 'Volumen general', 'master', 0, 1, .05); slider(b, 'Efectos de sonido', 'sfx', 0, 1, .05); slider(b, 'Ambiente', 'amb', 0, 1, .05); slider(b, 'Voces (llamadas)', 'voice', 0, 1, .05);
   check(b, 'Activar voces', 'voices'); check(b, 'Subtítulos', 'subs'); slider(b, 'Efectos de pantalla (ruido, interferencias)', 'fx', 0, 1, .05);
-  check(b, 'Destellos intensos en los sustos', 'flash'); check(b, 'Pistas para novatos (noches 1-2)', 'hints');
+  const q = document.createElement('select'); [['auto', 'Automática'], ['high', 'Alta'], ['med', 'Media'], ['low', 'Baja'], ['classic', 'Clásica (2D)']].forEach(([v, n]) => { const o = document.createElement('option'); o.value = v; o.textContent = n; q.appendChild(o); });
+  q.value = CFG.quality; q.onchange = () => { CFG.quality = q.value; saveGame(); applyQuality(); }; addRow(b, 'Calidad gráfica 3D', q, document.createElement('span'));
+  check(b, 'Mostrar Kikosos en el plano (modo ayuda)', 'mapHelp'); check(b, 'Destellos intensos en los sustos', 'flash'); check(b, 'Pistas para novatos (noches 1-2)', 'hints');
 }
 function buildArchive() {
   const g = $('secretGrid'); g.innerHTML = ''; let n = 0;
@@ -551,5 +589,5 @@ $('bMenu1').onclick = $('bMenu2').onclick = $('bMenu3').onclick = toMenu;
 $('bReset').onclick = () => { if (confirm('¿Borrar todo el progreso, secretos y estadísticas?')) { const d = DEFAULTS(), keep = SAVE.settings; Object.assign(SAVE, d); SAVE.settings = keep; Object.assign(keep, d.settings); saveGame(); A.apply(); buildStats(); toast('Progreso borrado'); } };
 
 /* ---------- Arranque ---------- */
-fit(); Art.init(); toMenu(); requestAnimationFrame(frame);
-window.__kik = { get S() { return S; }, get mode() { return mode; }, kill, startNight, find, SAVE: () => SAVE, update, winNight };
+fit(); Art.init(); if (CFG.quality !== 'classic') GL.init(); applyQuality(); fit(); toMenu(); requestAnimationFrame(frame);
+window.__kik = { GL, World, applyQuality, get S() { return S; }, get mode() { return mode; }, kill, startNight, find, SAVE: () => SAVE, update, winNight };

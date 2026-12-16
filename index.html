@@ -9,6 +9,7 @@
 </head>
 <body>
 <div id="stage">
+  <canvas id="gl" width="960" height="540"></canvas>
   <canvas id="c" width="960" height="540"></canvas>
 
   <!-- HUD de juego -->
@@ -32,6 +33,7 @@
   </div>
   <button id="camBtn" class="hidden">▲ CÁMARAS <small>[ESPACIO]</small></button>
   <div id="camUI" class="hidden">
+    <div id="camOsd"><i class="rec"></i><b id="osdCam">CAM 1A</b> <span id="osdName"></span><br><small id="osdTime"></small></div>
     <div id="camMap"></div>
     <button id="listen" class="hidden">🔊 Escuchar cocina</button>
   </div>
@@ -95,9 +97,14 @@
     <div class="row"><button id="bGo">¡Empezar!</button><button id="bMenu3">Volver</button></div>
   </div>
 </div>
+<script src="vendor/three.min.js"></script>
 <script src="js/util.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/art.js"></script>
+<script src="js/gl/tex.js"></script>
+<script src="js/gl/chars.js"></script>
+<script src="js/gl/world.js"></script>
+<script src="js/gl/gl.js"></script>
 <script src="js/scares.js"></script>
 <script src="js/game.js"></script>
 </body>

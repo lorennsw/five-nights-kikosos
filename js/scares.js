@@ -78,5 +78,20 @@ const Scare = (() => {
       }
     }
   }
-  return { start, draw, dur };
+  /* Capa 2D encima del susto en 3D: confeti y texto de La Churri, el falso error del Otro Kike y el corte a negro */
+  function overlay(c, j, who, dt) {
+    c.clearRect(0, 0, W, H);
+    if (who === 'churri') {
+      for (const q of conf) { q.y += q.vy * dt; q.r += dt * 8; c.save(); c.translate(q.x, q.y); c.rotate(q.r); c.fillStyle = q.c; c.fillRect(-5, -3, 10, 6); c.restore(); }
+      if (j > .25) { c.fillStyle = (j * 12 | 0) % 2 ? '#fff' : '#f33'; c.font = 'bold 48px monospace'; c.textAlign = 'center'; c.fillText('¡A COMER, KIKÍN!', 480 + rnd(-6, 6), 510); }
+    } else if (who === 'otro') {
+      if (j >= 1.3 && j < 1.9) {
+        c.fillStyle = '#008080'; c.fillRect(0, 0, W, H); c.fillStyle = '#c0c0c0'; c.fillRect(260, 190, 440, 150); c.fillStyle = '#000080'; c.fillRect(260, 190, 440, 22);
+        c.fillStyle = '#fff'; c.font = 'bold 14px monospace'; c.textAlign = 'left'; c.fillText(' Five Nights con los Kikosos', 266, 206);
+        c.fillStyle = '#000'; c.font = '14px monospace'; c.fillText('El programa ha dejado de responder.', 290, 250); c.fillText('KIKÍN KIKÍN KIKÍN KIKÍN KIKÍN', 290, 276);
+        c.fillStyle = '#ddd'; c.fillRect(440, 296, 80, 26); c.strokeStyle = '#000'; c.strokeRect(440, 296, 80, 26); c.fillStyle = '#000'; c.fillText('Aceptar', 456, 314);
+      } else if (j >= 1.9) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); if (j < 2.1) Art.beast(c, 'otro', 480, 300, 1.4, { dark: true }); }
+    }
+  }
+  return { start, draw, dur, overlay };
 })();

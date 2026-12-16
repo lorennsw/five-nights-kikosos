@@ -2,7 +2,8 @@
 html,body{height:100%;background:#000;color:#eee;font-family:"Courier New",monospace;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center}
 #stage{--u:1px;position:relative;width:960px;height:540px;background:#000;font-size:calc(var(--u)*14);overflow:hidden}
-#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl,#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#c{pointer-events:auto}
 .hidden{display:none!important}
 button{font-family:inherit;font-size:calc(var(--u)*14);cursor:pointer;color:#ddd;background:#111c;border:2px solid #777;padding:calc(var(--u)*8) calc(var(--u)*14);text-transform:uppercase;transition:background .15s,border-color .15s,transform .1s,box-shadow .15s}
 button:hover{background:#3a2a2ccc;border-color:#fff;box-shadow:0 0 calc(var(--u)*14) #c223}
@@ -35,14 +36,17 @@ input[type=checkbox]{accent-color:#e8c64a;width:calc(var(--u)*18);height:calc(va
 #camBtn{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);font-size:calc(var(--u)*17);padding:calc(var(--u)*10) calc(var(--u)*40);z-index:5}
 #camBtn:active{transform:translateX(-50%) scale(.97)}
 #camUI{position:absolute;inset:0;pointer-events:none}
-#camMap{position:absolute;right:2%;bottom:14%;width:calc(var(--u)*230);height:calc(var(--u)*240);pointer-events:none;background:#000b;border:1px solid #555}
-#camMap .edges{position:absolute;inset:0;width:100%;height:100%}
-#camMap .edges line{stroke:#6a7a88;stroke-width:2}
-#camMap .you{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:calc(var(--u)*11);color:#000;background:#9fe;border:2px solid #fff;font-weight:bold;line-height:1.1;animation:pulse 1.2s infinite}
-#camMap .you small{font-size:calc(var(--u)*9)}
+#camMap{position:absolute;right:1.2%;bottom:12.5%;width:36%;height:52%;transition:width .3s,height .3s;pointer-events:none;border:2px solid #5a6a78;box-shadow:0 0 calc(var(--u)*18) #000,inset 0 0 calc(var(--u)*30) #0008}
+#camMap::before{content:"PLANO DE KIKOLANDIA";position:absolute;left:calc(var(--u)*8);top:calc(var(--u)*5);font-size:calc(var(--u)*10);letter-spacing:2px;color:#9fd;opacity:.8;text-shadow:0 0 4px #000}
+#camMap .rn{position:absolute;transform:translate(-50%,-50%);font-size:calc(var(--u)*9);color:#dfe;text-shadow:0 0 3px #000,0 0 6px #000;white-space:nowrap;pointer-events:none;letter-spacing:1px;opacity:.9}
+#camMap .you{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-align:center;font-size:calc(var(--u)*10);color:#000;background:#9fe;border:2px solid #fff;font-weight:bold;line-height:1.1;padding:calc(var(--u)*2) calc(var(--u)*6);animation:pulse 1.2s infinite;white-space:nowrap}
+#camMap .you small{font-size:calc(var(--u)*8)}
+#camMap .danger{position:absolute;transform:translate(-50%,-50%);font-size:calc(var(--u)*8);color:#f66;font-weight:bold;letter-spacing:1px;text-shadow:0 0 4px #000;animation:alert 1s infinite;white-space:nowrap}
 @keyframes pulse{50%{background:#4c9;box-shadow:0 0 12px #9fe}}
-#camMap button{position:absolute;pointer-events:auto;font-size:calc(var(--u)*14);width:calc(var(--u)*52);padding:calc(var(--u)*5) 0;background:#222d}
-#camMap button.sel{background:#2a8c;border-color:#7f7}
+#camMap button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;font-size:calc(var(--u)*12);min-width:calc(var(--u)*38);padding:calc(var(--u)*3) calc(var(--u)*4);background:#10181ee0;border-width:2px;transition:transform .2s,background .2s,box-shadow .2s}
+#camMap button:hover{transform:translate(-50%,-50%) scale(1.15)}
+#camMap button.sel{background:#1c7a55;border-color:#7fffc0;color:#fff;box-shadow:0 0 calc(var(--u)*14) #3fa;animation:selpop .45s}
+@keyframes selpop{0%{transform:translate(-50%,-50%) scale(1.8)}100%{transform:translate(-50%,-50%) scale(1)}}
 #camMap button.alert{animation:alert .5s 3}
 @keyframes alert{50%{background:#a22d;border-color:#f66}}
 #listen{position:absolute;left:50%;transform:translateX(-50%);bottom:12%;pointer-events:auto}
@@ -96,3 +100,15 @@ input[type=checkbox]{accent-color:#e8c64a;width:calc(var(--u)*18);height:calc(va
 @media (prefers-reduced-motion:reduce){#logo,#logo .l2{animation:none}}
 #statsBox{grid-template-columns:auto auto;min-width:56%;gap:calc(var(--u)*6) calc(var(--u)*40)}
 select{font-family:inherit;font-size:calc(var(--u)*13);background:#111;color:#ddd;border:2px solid #777;padding:calc(var(--u)*4) calc(var(--u)*8)}
+
+#camOsd{position:absolute;left:12%;top:3%;font-size:calc(var(--u)*15);color:#cfe;text-shadow:0 0 4px #000,0 0 8px #0a6;line-height:1.25;pointer-events:none}
+#camOsd .rec{display:inline-block;width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;background:#e22;margin-right:calc(var(--u)*6);animation:blink 1s steps(2) infinite}
+#camOsd small{font-size:calc(var(--u)*11);opacity:.8}
+#gl{opacity:0;transition:opacity .6s}#gl.on{opacity:1}
+
+.cam-on #subs{right:49%;left:2%;bottom:20%;font-size:calc(var(--u)*11)}
+#camMap .rn{font-size:calc(var(--u)*8)}
+#camMap.big{width:62%;height:80%}
+#camMap.big .rn{display:block}#camMap .rn,#camMap .danger{display:none}
+#camMap.big .danger{display:block}
+#mapBig{position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*4);transform:none!important;min-width:0!important;padding:calc(var(--u)*2) calc(var(--u)*7)!important;font-size:calc(var(--u)*13)!important}

@@ -31,3 +31,7 @@ N1 0/0/-/- · N2 3/1/1/- · N3 5/4/3/1 · N4 7/7/5/3 · N5 10/10/8/6 · N6 14/13
 - **IA más natural:** dudas, retrocesos y reacciones (Rubio se encoge con la luz; La Churri drena energía en la puerta cerrada; Don Kikón se enfurece con poca batería).
 - **Archivo de secretos:** 14 secretos ocultos que revelan lore de Kikolandia y el misterio de Kikín, descubiertos observando cámaras concretas, tocando objetos o jugando noches específicas.
 - **Noche 7 mejorada:** niveles por personaje, modo rápido, modo intenso y preajustes.
+
+
+## Capa visual 3D
+Mundo en metros (x este, z sur). La IA, el audio y el guardado no dependen del renderer: `js/gl/gl.js` solo lee el estado (`S.en`, `S.ev`, puertas, luces, `S.curCam`). Canvas WebGL (`#gl`) bajo el canvas 2D (`#c`), que se usa para ruido, textos de cámara y overlays de jumpscare. Post-proceso propio: bloom, DoF, aberración cromática, ACES, efectos VHS en cámaras. Reflejos con un `Reflector` único sobre el suelo y un mapa de brillo por sala. Plano isométrico: segundo pase de la misma escena con cámara ortográfica y los techos ocultos. Calidades high/med/low con degradado automático.
